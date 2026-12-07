@@ -26,7 +26,7 @@ from rppgkit.experiment import (
     predict_and_evaluate,
     write_results,
 )
-from rppgkit.methods.trainable import TrainableMethod
+from rppgkit.trainers.supervised import SupervisedMethod
 
 log = logging.getLogger(__name__)
 
@@ -70,7 +70,7 @@ def main(cfg: DictConfig) -> None:
 
     # --- Method and evaluation settings.
     method = instantiate(cfg.method)
-    if isinstance(method, TrainableMethod):
+    if isinstance(method, SupervisedMethod):
         # Would test random weights and still write plausible-looking metrics.
         raise TypeError(f"{cfg.method._target_} must be trained; use scripts/train.py")
     evaluation_settings = instantiate(cfg.evaluation)
