@@ -40,12 +40,20 @@ def main(cfg: DictConfig) -> None:
         if cfg.overwrite
         else roi_cache.recordings_not_in_cache(recording_keys)
     )
-    log.info(
-        "building %d/%d recordings (overwrite=%s)",
-        len(recordings_to_build),
-        len(recording_keys),
-        cfg.overwrite,
-    )
+    if cfg.overwrite:
+        log.info("overwrite=true: rebuilding all %d recordings", len(recording_keys))
+    elif not recordings_to_build:
+        log.info(
+            "all %d recordings already in the cache; nothing to build",
+            len(recording_keys),
+        )
+    else:
+        log.info(
+            "%d of %d recordings already in the cache; building the other %d",
+            len(recording_keys) - len(recordings_to_build),
+            len(recording_keys),
+            len(recordings_to_build),
+        )
 
     # --- Extract: read each recording, crop its ROI, write it to the cache.
     # TODO: This loop can be adapted to run in parallel

@@ -52,13 +52,26 @@ def main(cfg: DictConfig) -> None:
             if cfg.overwrite
             else step_cache.recordings_not_in_cache(recording_keys)
         )
-        log.info(
-            "%s: building %d/%d recordings (overwrite=%s)",
-            step_name,
-            len(recordings_to_build),
-            len(recording_keys),
-            cfg.overwrite,
-        )
+        if cfg.overwrite:
+            log.info(
+                "%s: overwrite=true: rebuilding all %d recordings",
+                step_name,
+                len(recording_keys),
+            )
+        elif not recordings_to_build:
+            log.info(
+                "%s: all %d recordings already in the cache; nothing to build",
+                step_name,
+                len(recording_keys),
+            )
+        else:
+            log.info(
+                "%s: %d of %d recordings already in the cache; building the other %d",
+                step_name,
+                len(recording_keys) - len(recordings_to_build),
+                len(recording_keys),
+                len(recordings_to_build),
+            )
         for i, recording_key in enumerate(recordings_to_build, 1):
             roi_arrays, roi_meta = roi_cache.read_recording(recording_key)
             step_cache.write_recording(
