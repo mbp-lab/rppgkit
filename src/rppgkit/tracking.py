@@ -308,9 +308,9 @@ class MLflowTracking(Callback):
 
 
 def log_epoch_metrics(epoch_log: dict[str, Any]) -> None:
-    """Logs one epoch of `Trainer.fit` to the active MLflow run, as it happens.
+    """Logs one epoch of `SupervisedTrainer.fit` to the active MLflow run, as it happens.
 
-    Passed to `Trainer.fit` as `on_epoch_end`. Logs every number (train/*, val/*,
+    Passed to `SupervisedTrainer.fit` as `on_epoch_end`. Logs every number (train/*, val/*,
     learning_rate) at step `epoch`. Does nothing without an active run (tracking off);
     MLflow would otherwise start a run in a new store in the working directory.
 

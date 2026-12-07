@@ -1,0 +1,20 @@
+# Train a method on one split fold, then test it (same evaluation as evaluate.py).
+#   uv run python scripts/train.py -m split.fold=0,1,2,3,4
+# dataset, roi and preprocessing must match 1_extract_roi.py / 2_preprocess.py:
+# they point to the caches to read.
+defaults:
+  - paths # configs/paths.yaml: cache_root
+  - dataset: ubfc_rppg # configs/dataset/<name>.yaml
+  - roi: yolo5face36_tight # configs/roi/<name>.yaml: which ROI cache to read
+  # configs/preprocessing/<name>.yaml, a list: every cache the method reads; the method
+  # config says which step fills which role (e.g. PhysNet's input and target).
+  - preprocessing: [standardized]
+  - split: kfold # configs/split/<name>.yaml: needs train subjects (not test_only)
+  - method: physnet # configs/method/<name>.yaml: a trainable method
+  - trainer: supervised # configs/trainer/<name>.yaml: training loop, seed, device
+  - evaluation: default # configs/evaluation/<name>.yaml: post-processing and heart rate
+  # MLflow tracking (configs/hydra/callbacks/); none = off.
+  - override hydra/callbacks: mlflow
+  # SLURM resources for -m runs. configs/hydra/launcher/<name>.yaml
+  - override hydra/launcher: slurm_gpu
+  - _self_

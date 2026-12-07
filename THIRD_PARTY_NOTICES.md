@@ -26,7 +26,7 @@ them can be distributed as part of a GPL-3.0 work.
 
 ## PhysNet network (MIT)
 
-- Code: the `PhysNetModel` class in `src/rppgkit/methods/physnet.py`
+- Code: the `PhysNetModel` class in `src/rppgkit/models/physnet.py`
 - Source: <https://github.com/ZitongYu/PhysNet> (Yu et al., BMVC 2019), copied through
   rPPG-Toolbox (`neural_methods/model/PhysNet.py`). The Toolbox's file header also
   states "Only for research purpose, and commercial use is not allowed."

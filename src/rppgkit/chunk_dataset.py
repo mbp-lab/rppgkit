@@ -30,11 +30,11 @@ class ChunkDataset(Dataset):
         self.videos = videos
         self.length = length
         self.transform = transform
-        self.chunk_starts = [
-            (video_index, start)
-            for video_index, video in enumerate(videos)
-            for start in range(0, _n_frames(video) - length + 1, stride)
-        ]
+        self.chunk_starts = []
+        for video_index, video in enumerate(videos):
+            last_start = _n_frames(video) - length
+            for start in range(0, last_start + 1, stride):
+                self.chunk_starts.append((video_index, start))
         if not self.chunk_starts:
             raise ValueError(
                 f"no chunk of {length} frames in {len(videos)} videos "

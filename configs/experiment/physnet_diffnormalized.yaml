@@ -1,0 +1,11 @@
+# @package _global_
+# PhysNet on DiffNormalized input and target instead of Standardized.
+#   uv run python scripts/2_preprocess.py preprocessing=[diff_normalized]
+#   uv run python scripts/train.py +experiment=physnet_diffnormalized
+defaults:
+  - override /preprocessing: [diff_normalized]
+  - override /method: physnet
+
+method:
+  input: ${preprocessing.diff_normalized}
+  target: ${preprocessing.diff_normalized}

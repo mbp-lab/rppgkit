@@ -117,7 +117,7 @@ uv run python scripts/1_extract_roi.py -m roi=haar72 hydra/launcher=haar72
 To try a script without submitting it, for example a short training run while you
 develop a method, start an interactive shell on a compute node with `srun --pty`. The
 shell starts in the folder from which you ran `srun`, so run it from the repository
-folder. For a script that uses a GPU, request the same resources as the `gpu` launcher:
+folder. For a script that uses a GPU, request the same resources as the `slurm_gpu` launcher:
 
 ```bash
 srun --partition=gpu --gres=gpu:a40:1 --cpus-per-task=5 --mem=32G --time=01:00:00 --pty bash
@@ -196,7 +196,7 @@ To change the emails for every run, edit `mail_type` in
 ## Change the default resources
 
 To change the resources for every run, edit the launcher file in
-`configs/hydra/launcher/`. The files `yolo5face.yaml`, `haar72.yaml` and `gpu.yaml`
+`configs/hydra/launcher/`. The files `yolo5face.yaml`, `haar72.yaml` and `slurm_gpu.yaml`
 extend `slurm_cpu.yaml` and override only the values that differ.
 
 ## Resources requested by each script
@@ -213,7 +213,7 @@ configuration, in `configs/hydra/launcher/`:
 | `2_preprocess.py`                        | CPU      | `slurm_cpu` | `cpu`     | none    | 1         | 4 GB   | 60 min     |
 | `3_make_splits.py`                       | CPU      | none        | none      | none    | –         | –      | –          |
 | `evaluate.py`                            | CPU      | `slurm_cpu` | `cpu`     | none    | 1         | 4 GB   | 60 min     |
-| `train.py`                               | GPU      | `gpu`       | `gpu`     | 1 × A40 | 5         | 32 GB  | 240 min    |
+| `train.py`                               | GPU      | `slurm_gpu` | `gpu`     | 1 × A40 | 5         | 32 GB  | 240 min    |
 
 ## Partitions of the lab cluster
 

@@ -2,8 +2,8 @@
 
 A method declares the arrays it needs from the caches and returns a signal aligned to
 frame 0 with T' <= T samples; chunking and stitching stay inside the method, so
-evaluation never needs to know about them. Trainable methods (step 6) add hooks named
-like Lightning's (training_step, validation_step, configure_optimizers).
+evaluation never needs to know about them. Methods that are trained also implement the
+interface of their trainer, e.g. `rppgkit.trainers.supervised.SupervisedMethod`.
 """
 
 from abc import ABC, abstractmethod

@@ -1,4 +1,4 @@
-"""Steps shared by evaluate.py and train.py.
+"""Steps shared by evaluate.py, train.py and predict.py.
 
 Load a split fold, test a method on the fold's test recordings, and write the
 results. The caches come from `rppgkit.cache`.

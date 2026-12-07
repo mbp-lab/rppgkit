@@ -58,12 +58,12 @@ def select_recordings(
     return selected_keys
 
 
-def _read_arrays(
+def _read_recording(
     key: RecordingKey,
     roi_cache: StageCache,
     preprocessing_caches: dict[str, StageCache],
-) -> tuple[dict, dict]:
-    """Reads all arrays of one recording from the caches and the ROI cache metadata.
+) -> tuple[dict[str, np.ndarray], float]:
+    """Reads all arrays of one recording from the ROI and preprocessing caches.
 
     Args:
         key: The recording to read.
@@ -71,19 +71,23 @@ def _read_arrays(
         preprocessing_caches: The handles to the preprocessing caches by step name.
 
     Returns:
-        A tuple `(arrays, meta)` of all arrays by name and the `meta.json` of the ROI
-        cache.
+        A tuple `(arrays, fps)` of the arrays of all caches by name and the frame rate
+        from the ROI cache.
 
     Raises:
         ValueError: If an array name is in more than one cache.
     """
     arrays, roi_meta = roi_cache.read_recording(key)
-    for step_cache in preprocessing_caches.values():
+    for step_name, step_cache in preprocessing_caches.items():
         step_arrays, _ = step_cache.read_recording(key)
-        if clash := arrays.keys() & step_arrays.keys():
-            raise ValueError(f"{key}: {sorted(clash)} in more than one cache")
-        arrays |= step_arrays
-    return arrays, roi_meta
+        duplicate_names = arrays.keys() & step_arrays.keys()
+        if duplicate_names:
+            raise ValueError(
+                f"{key}: step {step_name!r} has arrays {sorted(duplicate_names)} that "
+                f"an earlier cache already has"
+            )
+        arrays.update(step_arrays)
+    return arrays, roi_meta["fps"]
 
 
 def load_cached_videos(
@@ -115,7 +119,7 @@ def load_cached_videos(
     """
     videos = []
     for key in keys:
-        arrays, meta = _read_arrays(key, roi_cache, preprocessing_caches)
+        arrays, fps = _read_recording(key, roi_cache, preprocessing_caches)
         if missing := [name for name in needs if name not in arrays]:
             raise KeyError(f"{key}: needs {missing}, caches have {sorted(arrays)}")
         kept_names = [
@@ -124,7 +128,7 @@ def load_cached_videos(
         videos.append(
             CachedVideo(
                 key=key,
-                fps=meta["fps"],
+                fps=fps,
                 arrays={name: arrays[name] for name in kept_names},
             )
         )

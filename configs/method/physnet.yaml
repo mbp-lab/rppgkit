@@ -1,0 +1,55 @@
+# PhysNet (Yu et al., BMVC 2019): 3D-CNN from face video chunks to the pulse signal.
+# Trained with scripts/train.py. The architecture is fixed; everything below can be
+# changed per experiment, e.g. method.loss._target_=torch.nn.MSELoss.
+_target_: rppgkit.methods.physnet.PhysNet
+
+# Which selected preprocessing step fills each role (configs/preprocessing/). input:
+# the step whose frames the network sees; target: the step whose label it learns (its
+# to_pulse maps predictions back to a pulse). A step that is not selected in
+# `preprocessing` fails at startup. For DiffNormalized input and target:
+# +experiment=physnet_diffnormalized.
+input: ${preprocessing.standardized}
+target: ${preprocessing.standardized}
+
+# Loss module, loss(prediction, target): rppgkit.losses.NegativePearson (paper) or any
+# torch loss, e.g. torch.nn.MSELoss.
+loss:
+  _target_: rppgkit.losses.NegativePearson
+
+# Applied in order to training chunks only (rppgkit.augmentations).
+# e.g. [{_target_: rppgkit.augmentations.HorizontalFlip, p: 0.5}]
+augmentations: []
+
+# Any torch optimizer, called with the parameters.
+optimizer:
+  _target_: torch.optim.Adam
+  _partial_: true
+  lr: 0.009
+
+# Any torch learning-rate scheduler, or null for a constant rate (OneCycleLR
+# below peaks at the optimizer's lr). Stepped every batch ("step") or epoch ("epoch").
+scheduler:
+  _target_: torch.optim.lr_scheduler.OneCycleLR
+  _partial_: true
+  max_lr: ${..optimizer.lr}
+scheduler_interval: step
+# Scheduler argument that gets the run length (batches for "step", epochs for
+# "epoch"), e.g. total_steps for OneCycleLR, T_max for CosineAnnealingLR; null = none.
+scheduler_length_argument: total_steps
+
+# Chunks per optimizer step. Changes results, so it is part of experiment_key.
+batch_size: 4
+
+# Passes over all training chunks.
+max_epochs: 30
+
+# Frames per chunk the network sees (128 = ~4.3 s at 30 fps). Must be divisible
+# by 4. Test videos are cut into consecutive chunks of this length; the rest is dropped.
+chunk_length: 128
+
+# Frames between the starts of two training/validation chunks. = chunk_length: no
+# overlap; smaller: overlapping chunks, more (correlated) training samples.
+chunk_stride: 128
+
+# Test chunks per forward pass. Only memory, not results, depends on it.
+predict_batch_size: 8

@@ -1,0 +1,5 @@
+# A GPU of this machine, without SLURM: -m runs the jobs here, one after another, in
+# the current shell (e.g. a workstation, or a node reached with srun --pty).
+#   uv run python scripts/train.py -m split.fold=0,1,2,3,4 hydra/launcher=local_gpu
+# Which GPU: trainer.device=cuda:<index>, or CUDA_VISIBLE_DEVICES=<index>.
+_target_: hydra._internal.core_plugins.basic_launcher.BasicLauncher

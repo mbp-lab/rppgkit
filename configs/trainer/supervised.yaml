@@ -1,0 +1,17 @@
+# Training loop for methods with one optimizer step per batch of chunks
+# (rppgkit.trainers.supervised.SupervisedTrainer). Batch size and epochs are the
+# method's (configs/method/<name>.yaml).
+_target_: rppgkit.trainers.supervised.SupervisedTrainer
+
+# Seed for weight init and shuffling; same seed, same run (up to GPU non-determinism).
+seed: 0
+
+# Weights the test set uses: best_val = the epoch with the lowest validation loss
+# (needs val subjects in the split), last = the final epoch.
+test_checkpoint: best_val
+
+# Processes loading chunks in parallel (the job's CPUs). Doesn't change results.
+num_workers: 4
+
+# auto = GPU if available, else CPU; or "cpu" / "cuda:0". Doesn't change results.
+device: auto

@@ -1,0 +1,6 @@
+# Per-video DiffNormalized face frames and PPG (T, H, W, 3) + (T,). Writes frames_diffnormalized and ppg_diffnormalized (float32); a model
+# trained on the label predicts the pulse's derivative, integrated back by the step's
+# to_pulse. No settings. Part of the preprocessing cache key.
+# Nested under its name so several steps can be selected: preprocessing=[a,b].
+diff_normalized:
+  _target_: rppgkit.preprocessing.diff_normalize.DiffNormalize

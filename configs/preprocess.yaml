@@ -13,7 +13,8 @@ defaults:
   # MLflow tracking (configs/hydra/callbacks/); none = off.
   - override hydra/callbacks: mlflow
   # SLURM resources for -m runs. configs/hydra/launcher/<name>.yaml
-  - override hydra/launcher: slurm_cpu
+  #- override hydra/launcher: slurm_cpu
+  - override hydra/launcher: slurm_gpu
   - _self_
 
 # false = skip videos already in the cache (a crashed job can just be rerun).
