@@ -17,8 +17,7 @@ dependencies = [
     # <4.13: 4.13 and 5.0 corrupt memory reading UBFC's uncompressed AVIs (tested 2026-09-24).
     "opencv-contrib-python-headless>=4.10,<4.13",
     "scipy>=1.18.1",
-    "torch>=2.14.0",
-    "torchvision>=0.29.0",
+    # torch and torchvision are in the cu130/cu126 groups below: one CUDA build each.
 ]
 
 [build-system]
@@ -49,3 +48,34 @@ notebooks = [
     "matplotlib>=3.11.2",
     "pandas>=3.0.6",
 ]
+# One PyTorch CUDA build per group, same version. cu126 (default): Pascal to Hopper,
+# i.e. every GPU of the lab cluster (P100, GTX 1080 Ti, A40, H200). cu130: Turing to
+# Blackwell, needed for RTX 50xx; switch an environment to it with
+#   uv sync --no-default-groups --group dev --group cu130
+cu126 = ["torch==2.14.0", "torchvision==0.29.0"]
+cu130 = ["torch==2.14.0", "torchvision==0.29.0"]
+
+[tool.uv]
+default-groups = ["dev", "cu126"]
+conflicts = [[{ group = "cu130" }, { group = "cu126" }]]
+
+# CUDA builds exist for Linux only; macOS gets the PyPI wheel of the same version.
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", group = "cu130", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu126", group = "cu126", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu130", group = "cu130", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu126", group = "cu126", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
