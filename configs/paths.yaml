@@ -10,4 +10,5 @@ cache_root: /vol/rppg-challenge/processed/
 # SET ONCE: absolute path of the folder where your MLflow runs are logged
 # (mlflow.db and artifacts/). Created on the first run. View the runs with
 #   uv run mlflow ui --backend-store-uri sqlite:///<mlflow_root>/mlflow.db
-mlflow_root: ~/rppgkit/mlflow_demo/
+mlflow_root: /homes/bacharya/rppgkit/mlflow_demo/
+i

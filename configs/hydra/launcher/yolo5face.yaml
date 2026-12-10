@@ -1,5 +1,5 @@
 # SLURM resources for building an ROI cache with YOLO5Face (one GPU); the default
-# launcher of 1_extract_roi.py. For roi=haar72 use hydra/launcher=haar72.
+# launcher of 1_extract_roi.py. For roi=haar72 use hydra/launcher=slurm_cpu.
 defaults:
   - slurm_cpu
   - _self_

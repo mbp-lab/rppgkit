@@ -32,12 +32,12 @@ Select a file from `configs/roi/` with `roi=` and the matching launcher with
 |---|---|---|---|
 | `yolo5face36_tight` | YOLO5Face | detection box, 36 × 36 | `yolo5face` (default) |
 | `yolo5face72` | YOLO5Face | square, 1.5 × the box, 72 × 72 | `yolo5face` (default) |
-| `haar72` | OpenCV Haar cascade ([Viola and Jones, 2001](../reference/references.md#viola2001)) | square, 1.5 × the box, 72 × 72 | `haar72` |
+| `haar72` | OpenCV Haar cascade ([Viola and Jones, 2001](../reference/references.md#viola2001)) | square, 1.5 × the box, 72 × 72 | `slurm_cpu` |
 
 For example, to use the Haar detector:
 
 ```bash
-uv run python scripts/1_extract_roi.py -m roi=haar72 hydra/launcher=haar72
+uv run python scripts/1_extract_roi.py -m roi=haar72 hydra/launcher=slurm_cpu
 ```
 
 To use another dataset, add `dataset=<name>`.

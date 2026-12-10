@@ -105,11 +105,11 @@ for the whole job and would not be available to other users.
 
 ## Build the ROI cache without a GPU
 
-To detect faces with the Haar detector, select the `haar72` launcher together with
+To detect faces with the Haar detector, select the `slurm_cpu` launcher together with
 the ROI configuration. The job runs on the `cpu` partition:
 
 ```bash
-uv run python scripts/1_extract_roi.py -m roi=haar72 hydra/launcher=haar72
+uv run python scripts/1_extract_roi.py -m roi=haar72 hydra/launcher=slurm_cpu
 ```
 
 ## Run a script interactively
@@ -196,7 +196,7 @@ To change the emails for every run, edit `mail_type` in
 ## Change the default resources
 
 To change the resources for every run, edit the launcher file in
-`configs/hydra/launcher/`. The files `yolo5face.yaml`, `haar72.yaml` and `slurm_gpu.yaml`
+`configs/hydra/launcher/`. The files `yolo5face.yaml` and `slurm_gpu.yaml`
 extend `slurm_cpu.yaml` and override only the values that differ.
 
 ## Resources requested by each script
@@ -209,10 +209,10 @@ configuration, in `configs/hydra/launcher/`:
 | Script                                   | Hardware | Launcher    | Partition | GPUs    | CPU cores | Memory | Time limit |
 | ---------------------------------------- | -------- | ----------- | --------- | ------- | --------- | ------ | ---------- |
 | `1_extract_roi.py` with `roi=yolo5face*` | GPU      | `yolo5face` | `gpu`     | 1 × A40 | 4         | 16 GB  | 120 min    |
-| `1_extract_roi.py` with `roi=haar72`     | CPU      | `haar72`    | `cpu`     | none    | 4         | 16 GB  | 120 min    |
-| `2_preprocess.py`                        | CPU      | `slurm_cpu` | `cpu`     | none    | 1         | 4 GB   | 60 min     |
+| `1_extract_roi.py` with `roi=haar72`     | CPU      | `slurm_cpu` | `cpu`     | none    | 16        | 8 GB   | 90 min     |
+| `2_preprocess.py`                        | CPU      | `slurm_cpu` | `cpu`     | none    | 16        | 8 GB   | 90 min     |
 | `3_make_splits.py`                       | CPU      | none        | none      | none    | –         | –      | –          |
-| `evaluate.py`                            | CPU      | `slurm_cpu` | `cpu`     | none    | 1         | 4 GB   | 60 min     |
+| `evaluate.py`                            | CPU      | `slurm_cpu` | `cpu`     | none    | 16        | 8 GB   | 90 min     |
 | `train.py`                               | GPU      | `slurm_gpu` | `gpu`     | 1 × A40 | 5         | 32 GB  | 240 min    |
 
 ## Partitions of the lab cluster

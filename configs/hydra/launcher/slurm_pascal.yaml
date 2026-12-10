@@ -1,0 +1,21 @@
+# SLURM resources for training on one Pascal GPU of the `study` partition, less in
+# demand than the A40s of `gpu`. Same as slurm_gpu otherwise.
+#   uv run python scripts/train.py -m split.fold=0,1,2,3,4 hydra/launcher=slurm_pascal
+# Pascal (sm_60/sm_61) needs a PyTorch build that still supports it; check first with
+#   uv run python -c "import torch; print(torch.cuda.get_arch_list())"
+# on a study node: the list must contain sm_60 (P100) or sm_61 (GTX 1080 Ti).
+defaults:
+  - slurm_gpu
+  - _self_
+
+partition: study
+# tesla = P100 (16 GB), gtx = GTX 1080 Ti (11 GB); two of each type per node.
+additional_parameters:
+  gres: gpu:tesla:1
+
+# One per data-loading worker (trainer.num_workers=4) plus the main process. A study
+# node allows at most 36 CPUs for its two GPUs.
+cpus_per_task: 5
+
+# Not measured yet; a P100 is several times slower than an A40.
+timeout_min: 720

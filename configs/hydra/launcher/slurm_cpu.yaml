@@ -1,6 +1,6 @@
 # General CPU-only SLURM job. Used when a script runs with -m (multirun);
 # without -m the script runs locally in your shell.
-# Task-specific launchers extend this file and override what they need (see haar72.yaml).
+# Task-specific launchers extend this file and override what they need (see yolo5face.yaml).
 # null = don't pass to SLURM, i.e. use the cluster's default.
 _target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
 
@@ -12,10 +12,15 @@ submitit_folder: ${hydra.sweep.dir}/.submitit/%j
 partition: cpu
 
 # Job time limit in minutes.
-timeout_min: 60
+timeout_min: 90
 
-cpus_per_task: 1
-mem_gb: 4
+# Sized for 1_extract_roi.py with roi=haar72, the heaviest CPU job. Measured on
+# UBFC-rPPG (2026-09-24), Haar detection ms/frame by CPUs:
+#   1: 151 | 2: 86 | 4: 53 | 8: 39 | 16: 34 | 24: 33
+# UBFC (65k frames) takes ~40 min at 16 CPUs. Peak memory is ~2× the largest decoded
+# video (UBFC ≈ 3 GB).
+cpus_per_task: 16
+mem_gb: 8
 gpus_per_node: 0
 nodes: 1
 tasks_per_node: 1
